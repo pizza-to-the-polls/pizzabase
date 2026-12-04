@@ -183,7 +183,7 @@ export class ReportsController {
       take,
       skip,
       where,
-      relations: ["location", "truck", "order"],
+      relations: { location: true, truck: true, order: true },
       order: { createdAt: "DESC" },
     });
 

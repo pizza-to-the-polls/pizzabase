@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { IsNull } from "typeorm";
 import { isAuthorized, findOr404 } from "./helper";
 import { Order } from "../entity/Order";
 import { validateOrder } from "../lib/validator";
@@ -81,8 +82,8 @@ export class OrdersController {
     const skip = Number(request.query.page || 0) * take;
 
     const [orders, count] = await Order.findAndCount({
-      where: { cancelledAt: null },
-      relations: ["reports", "location"],
+      where: { cancelledAt: IsNull() },
+      relations: { reports: true, location: true },
       order: { createdAt: "DESC" },
       take,
       skip,

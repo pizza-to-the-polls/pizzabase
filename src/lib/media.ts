@@ -79,7 +79,7 @@ export async function collectMedia(order: Order): Promise<MediaUrls> {
 
   const reports = await AppDataSource.getRepository(Report).find({
     where: { order: { id: order.id } },
-    relations: ["upload"],
+    relations: { upload: true },
     order: { createdAt: "DESC" },
   });
 

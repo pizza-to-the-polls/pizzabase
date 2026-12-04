@@ -164,7 +164,7 @@ describe("Clip entity round-trip", () => {
     // Reload
     const loaded = await clipRepo.findOne({
       where: { id: clip.id },
-      relations: ["upload"],
+      relations: { upload: true },
     });
 
     expect(loaded).toBeTruthy();
@@ -193,7 +193,7 @@ describe("Clip entity round-trip", () => {
 
     const reloaded = await clipRepo.findOne({
       where: { id: saved.id },
-      relations: ["upload"],
+      relations: { upload: true },
     });
     expect(reloaded!.upload).toBeNull();
   });
@@ -230,7 +230,7 @@ describe("Clip ←→ Upload relation", () => {
     // Load clips through the Upload side
     const reloadedUpload = await uploadRepo.findOne({
       where: { id: upload.id },
-      relations: ["clips"],
+      relations: { clips: true },
     });
     expect(reloadedUpload).toBeTruthy();
     const clips = await reloadedUpload!.clips;

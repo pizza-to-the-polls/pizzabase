@@ -235,7 +235,7 @@ describe("UsersController", () => {
 
       const after = await Report.findOne({
         where: { id: report.id },
-        relations: ["trustedBy"],
+        relations: { trustedBy: true },
       });
       // FK is ON DELETE SET NULL: the report survives, attribution is nulled.
       expect(after!.trustedBy).toBeNull();

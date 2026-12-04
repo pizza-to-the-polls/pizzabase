@@ -170,7 +170,7 @@ export const zapNewOrder = async (order: Order) => {
   await zapOrder(order, ZapHooks.ZAP_NEW_ORDER);
   const reports = await Report.find({
     where: { order: { id: order.id } },
-    relations: ["location"],
+    relations: { location: true },
   });
 
   for (const report of reports) {
@@ -181,7 +181,7 @@ export const zapNewTruck = async (truck: Truck) => {
   await zapTruck(truck, ZapHooks.ZAP_NEW_TRUCK);
   const reports = await Report.find({
     where: { truck: { id: truck.id } },
-    relations: ["location"],
+    relations: { location: true },
   });
 
   for (const report of reports) {
@@ -292,7 +292,7 @@ export const zapNewMmsUpload = async (upload: Upload): Promise<void> => {
     if (upload.id != null && !report) {
       const loaded = await Upload.findOne({
         where: { id: upload.id },
-        relations: ["report"],
+        relations: { report: true },
       });
       report = loaded?.report ?? null;
     }

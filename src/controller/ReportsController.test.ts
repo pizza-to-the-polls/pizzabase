@@ -132,7 +132,7 @@ describe("#create", () => {
     // The row exists — the line data is valuable — with skippedAt set.
     const report = await Report.findOne({
       where: { reportURL: url },
-      relations: ["location"],
+      relations: { location: true },
     });
     expect(report).toBeTruthy();
     expect(report.skippedAt).toBeTruthy();
@@ -1013,7 +1013,7 @@ describe("#create", () => {
 
     const report = await Report.findOne({
       where: { reportURL: `https://polls.pizza/${filePath}` },
-      relations: ["upload"],
+      relations: { upload: true },
     });
     expect(report).toBeTruthy();
     expect(report.upload).toBeTruthy();
@@ -1078,7 +1078,7 @@ describe("#create", () => {
 
     const report = await Report.findOne({
       where: { reportURL: url },
-      relations: ["upload"],
+      relations: { upload: true },
     });
     expect(report).toBeTruthy();
     expect(report!.upload).toBeNull();

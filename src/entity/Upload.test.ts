@@ -131,7 +131,7 @@ describe("Upload entity", () => {
       // Reload with the report relation to verify what actually persisted.
       const loaded = await AppDataSource.getRepository(Upload).findOne({
         where: { id: upload.id },
-        relations: ["report"],
+        relations: { report: true },
       });
       expect(loaded!.source).toEqual("mms");
       expect(loaded!.sourcePhone).toEqual("+14255551234");
@@ -171,7 +171,7 @@ describe("Upload entity", () => {
       // Reload with the report relation to verify what actually persisted.
       const loaded = await AppDataSource.getRepository(Upload).findOne({
         where: { id: upload.id },
-        relations: ["report"],
+        relations: { report: true },
       });
       expect(loaded!.location).toBeNull();
       expect(loaded!.report).toBeNull();
@@ -389,7 +389,7 @@ describe("Upload entity", () => {
 
       const loaded = await AppDataSource.getRepository(Upload).findOne({
         where: { id: upload.id },
-        relations: ["report"],
+        relations: { report: true },
       });
 
       expect(loaded!.source).toEqual("web");

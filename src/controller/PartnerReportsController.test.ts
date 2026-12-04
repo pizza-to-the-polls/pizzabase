@@ -195,7 +195,7 @@ describe("PartnerReportsController", () => {
 
       const report = await Report.findOne({
         where: { location: { id: location!.id } },
-        relations: ["trustedBy"],
+        relations: { trustedBy: true },
       });
       expect(report).toBeTruthy();
       // No photo from the partner: validateReport's placeholder is swapped
@@ -305,7 +305,7 @@ describe("PartnerReportsController", () => {
       });
       const report = await Report.findOne({
         where: { location: { id: location!.id } },
-        relations: ["upload"],
+        relations: { upload: true },
       });
       expect(report!.upload!.id).toEqual(upload.id);
     });

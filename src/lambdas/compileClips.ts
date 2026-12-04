@@ -137,7 +137,7 @@ export async function runCompilation(): Promise<Clip | null> {
   // without the status predicate and filter in JS instead.
   const uncompiled = await Clip.find({
     where: { compiledAt: IsNull(), upload: Not(IsNull()) },
-    relations: ["upload"],
+    relations: { upload: true },
     order: { createdAt: "ASC" },
   });
   const candidates = uncompiled.filter((clip) =>
