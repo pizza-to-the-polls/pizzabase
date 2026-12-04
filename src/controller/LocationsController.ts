@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { IsNull } from "typeorm";
 import { Location } from "../entity/Location";
 import { Order } from "../entity/Order";
 import { Truck } from "../entity/Truck";
@@ -54,15 +55,15 @@ export class LocationsController {
     const orders = await Order.find({
       where: {
         location: { id: location.id },
-        ...(authorized ? {} : { cancelledAt: null }),
+        ...(authorized ? {} : { cancelledAt: IsNull() }),
       },
       order: { createdAt: "ASC" },
-      relations: ["reports"],
+      relations: { reports: true },
     });
     const trucks = await Truck.find({
       where: { location: { id: location.id } },
       order: { createdAt: "ASC" },
-      relations: ["reports"],
+      relations: { reports: true },
     });
 
     return {

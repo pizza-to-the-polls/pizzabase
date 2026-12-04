@@ -1,8 +1,8 @@
 import * as path from "path";
 import "reflect-metadata";
 import { DataSource, DataSourceOptions } from "typeorm";
-import { PostgresConnectionOptions } from "typeorm/driver/postgres/PostgresConnectionOptions";
-import { AuroraPostgresConnectionOptions } from "typeorm/driver/aurora-postgres/AuroraPostgresConnectionOptions";
+import { PostgresDataSourceOptions } from "typeorm/driver/postgres/PostgresDataSourceOptions";
+import { AuroraPostgresDataSourceOptions } from "typeorm/driver/aurora-postgres/AuroraPostgresDataSourceOptions";
 import { withDatabaseResumeRetry } from "./lib/retryDatabaseResume";
 import { APIKey } from "./entity/APIKey";
 import { Action } from "./entity/Action";
@@ -44,7 +44,7 @@ const entities = [
 const migrations = [path.join(__dirname, "migration", "*.{ts,js}")];
 const subscribers = [path.join(__dirname, "subscriber", "*.{ts,js}")];
 
-const prodConfig: AuroraPostgresConnectionOptions = {
+const prodConfig: AuroraPostgresDataSourceOptions = {
   type: "aurora-postgres",
   database: process.env.DB_NAME,
   resourceArn: process.env.AURORA_RESOURCE_ARN,
@@ -60,7 +60,7 @@ const prodConfig: AuroraPostgresConnectionOptions = {
   subscribers,
 };
 
-const devConfig: PostgresConnectionOptions = {
+const devConfig: PostgresDataSourceOptions = {
   type: "postgres",
   port: parseInt(process.env.POSTGRES_PORT || "5432", 10),
   username: process.env.POSTGRES_USERNAME || "postgres",
@@ -73,7 +73,7 @@ const devConfig: PostgresConnectionOptions = {
   subscribers,
 };
 
-const testConfig: PostgresConnectionOptions = {
+const testConfig: PostgresDataSourceOptions = {
   type: "postgres",
   port: 5432,
   username: process.env.POSTGRES_USERNAME || "postgres",

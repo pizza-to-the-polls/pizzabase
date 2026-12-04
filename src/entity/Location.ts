@@ -299,7 +299,7 @@ export class Location extends BaseEntity {
   ): Promise<[Location, boolean]> {
     const { fullAddress } = normalAddress;
     const exists = await this.findOne({
-      relations: ["canonicalLocation"],
+      relations: { canonicalLocation: true },
       where: { fullAddress },
     });
 

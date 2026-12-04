@@ -132,7 +132,7 @@ export async function handler(event: { clipId?: number }): Promise<void> {
 
   const clip = await Clip.findOne({
     where: { id: clipId },
-    relations: ["upload"],
+    relations: { upload: true },
   });
   if (!clip) {
     console.warn(`[render-clip] No clip ${clipId} found`);

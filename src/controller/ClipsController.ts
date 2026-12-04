@@ -120,7 +120,7 @@ export class ClipsController {
 
     const [clips, count] = await Clip.findAndCount({
       where,
-      relations: ["upload"],
+      relations: { upload: true },
       order: { createdAt: "DESC" },
     });
 
@@ -139,7 +139,7 @@ export class ClipsController {
     const clip = await findOr404(
       await Clip.findOne({
         where: { id: Number(request.params.id || "") },
-        relations: ["upload"],
+        relations: { upload: true },
       }),
       response,
       next,

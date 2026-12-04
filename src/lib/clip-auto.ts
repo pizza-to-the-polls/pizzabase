@@ -177,7 +177,7 @@ export async function seedClipsForOrder(order: Order): Promise<Clip[]> {
   try {
     const reports = await Report.find({
       where: { order: { id: order.id } },
-      relations: ["upload"],
+      relations: { upload: true },
     });
 
     for (const report of reports) {
@@ -223,7 +223,7 @@ export async function seedClipsForRecentlyFedSkip(
     const reports = ids.length
       ? await Report.find({
           where: { id: In(ids) },
-          relations: ["upload"],
+          relations: { upload: true },
         })
       : [];
 
@@ -403,7 +403,7 @@ async function seedWebUploads(
       // scan rows don't carry the location/kit data seeding needs.
       const candidates = await Report.find({
         where: { id: In(candidateIds) },
-        relations: ["upload", "location"],
+        relations: { upload: true, location: true },
       });
       for (const report of candidates) {
         if (
@@ -461,7 +461,7 @@ async function seedMmsUploads(
       // eager location/order and upload's eager location load with it.
       const candidates = await Upload.find({
         where: { id: In(candidateIds) },
-        relations: ["report"],
+        relations: { report: true },
       });
       for (const upload of candidates) {
         if (

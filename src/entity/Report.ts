@@ -207,7 +207,7 @@ export class Report extends BaseEntity {
       // its source IP against the blocklist (BUG-029). LEFT JOIN on the
       // indexed upload_id column — negligible next to the eager location
       // and order joins. Sole caller is TwilioInboundController.inbound().
-      relations: ["upload"],
+      relations: { upload: true },
     });
 
     return report ?? null;
@@ -231,7 +231,7 @@ export class Report extends BaseEntity {
       where: /^\d+$/.test(trimmed)
         ? { id: Number(trimmed) }
         : { reportURL: idOrAddress },
-      relations: ["upload"],
+      relations: { upload: true },
     });
   }
 
