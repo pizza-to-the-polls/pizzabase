@@ -6,7 +6,7 @@ import {
   WaitTimeScope,
   WaitTimeSource,
 } from "../entity/WaitTimeSource";
-import { checkAuthorization, findOr404 } from "./helper";
+import { getPagination, checkAuthorization, findOr404 } from "./helper";
 
 const SCOPES: WaitTimeScope[] = ["statewide", "county", "location"];
 const SOURCE_TYPES: SourceType[] = ["link", "api", "iframe"];
@@ -14,12 +14,7 @@ const SOURCE_TYPES: SourceType[] = ["link", "api", "iframe"];
 export class WaitTimeSourcesController {
   // GET /wait-time-sources?state=PA&scope=county&active=true&limit=100&page=0
   async index(request: Request, _response: Response, _next: NextFunction) {
-    const limit = Number(request.query.limit || 100);
-    const take = Number.isFinite(limit) && limit < 100 ? limit : 100;
-    const page = Number.isFinite(Number(request.query.page))
-      ? Number(request.query.page)
-      : 0;
-    const skip = Math.max(0, page) * take;
+    const { take, skip } = getPagination(request);
 
     const where: Record<string, unknown> = {};
     const { state, scope, active, is_active } = request.query;

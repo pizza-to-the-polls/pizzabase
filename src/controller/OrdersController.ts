@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { IsNull } from "typeorm";
-import { isAuthorized, findOr404 } from "./helper";
+import { getPagination, isAuthorized, findOr404 } from "./helper";
 import { Order } from "../entity/Order";
 import { validateOrder } from "../lib/validator";
 import { zapNewOrder, zapCancelOrderReport } from "../lib/zapier";
@@ -76,10 +76,7 @@ export class OrdersController {
   }
 
   async index(request: Request, _response: Response, _next: NextFunction) {
-    const limit = Number(request.query.limit || 100);
-    const take = limit < 100 ? limit : 100;
-
-    const skip = Number(request.query.page || 0) * take;
+    const { take, skip } = getPagination(request);
 
     const [orders, count] = await Order.findAndCount({
       where: { cancelledAt: IsNull() },

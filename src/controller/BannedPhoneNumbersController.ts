@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { BannedPhoneNumber } from "../entity/BannedPhoneNumber";
-import { checkAuthorization, findOr404 } from "./helper";
+import { getPagination, checkAuthorization, findOr404 } from "./helper";
 import { normalizePhone } from "../lib/validator/normalizeContact";
 
 export class BannedPhoneNumbersController {
@@ -10,9 +10,7 @@ export class BannedPhoneNumbersController {
       return { errors: ["Not authorized"] };
     }
 
-    const limit = Number(request.query.limit || 100);
-    const take = limit < 100 ? limit : 100;
-    const skip = Number(request.query.page || 0) * limit;
+    const { take, skip } = getPagination(request);
 
     const [bans, count] = await BannedPhoneNumber.findAndCount({
       take,

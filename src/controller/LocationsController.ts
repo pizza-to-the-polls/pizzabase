@@ -3,7 +3,12 @@ import { IsNull } from "typeorm";
 import { Location } from "../entity/Location";
 import { Order } from "../entity/Order";
 import { Truck } from "../entity/Truck";
-import { findOr404, isAuthorized, checkAuthorization } from "./helper";
+import {
+  getPagination,
+  findOr404,
+  isAuthorized,
+  checkAuthorization,
+} from "./helper";
 import { zapSkipReport, zapNewOrder, zapNewTruck } from "../lib/zapier";
 import { validateOrder } from "../lib/validator";
 import { invokeSocialPost } from "../lib/invoke-social-post";
@@ -28,9 +33,7 @@ export class LocationsController {
   }
 
   async index(request: Request, _response: Response, _next: NextFunction) {
-    const limit = Number(request.query.limit || 100);
-    const take = limit < 100 ? limit : 100;
-    const skip = Number(request.query.page || 0) * limit;
+    const { take, skip } = getPagination(request);
 
     const [locations, count] = await Location.findAndCount({ take, skip });
 

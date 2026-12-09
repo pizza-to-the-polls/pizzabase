@@ -3,7 +3,7 @@ import { Report } from "../entity/Report";
 import { Action } from "../entity/Action";
 import { Upload } from "../entity/Upload";
 import { User } from "../entity/User";
-import { checkAuthorization, findOr404 } from "./helper";
+import { getPagination, checkAuthorization, findOr404 } from "./helper";
 import { validateReport } from "../lib/validator";
 import { isValidPhone } from "../lib/validator/normalizeContact";
 import { BannedPhoneNumber } from "../entity/BannedPhoneNumber";
@@ -163,9 +163,7 @@ export class ReportsController {
   }
 
   async index(request: Request, _response: Response, _next: NextFunction) {
-    const limit = Number(request.query.limit || 100);
-    const take = limit < 100 ? limit : 100;
-    const skip = Number(request.query.page || 0) * limit;
+    const { take, skip } = getPagination(request);
 
     const truck = request.query.truck
       ? { truck: { id: request.query.truck } }
