@@ -1,14 +1,12 @@
 import { NextFunction, Request, Response } from "express";
 import { Truck } from "../entity/Truck";
-import { isAuthorized } from "./helper";
+import { getPagination, isAuthorized } from "./helper";
 import { validateTruck } from "../lib/validator";
 import { zapNewTruck } from "../lib/zapier";
 
 export class TrucksController {
   async all(request: Request, _response: Response, _next: NextFunction) {
-    const limit = Number(request.query.limit || 100);
-    const take = limit < 100 ? limit : 100;
-    const skip = Number(request.query.page || 0) * limit;
+    const { take, skip } = getPagination(request);
     const past = !!request.query.past;
     const location = request.query.location
       ? { location: { id: Number(request.query.location) } }

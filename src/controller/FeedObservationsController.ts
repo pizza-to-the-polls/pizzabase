@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { AppDataSource } from "../data-source";
 import { FeedObservation } from "../entity/FeedObservation";
-import { checkAuthorization } from "./helper";
+import { getPagination, checkAuthorization } from "./helper";
 
 // Number of columns per inserted observation row — used to compute
 // positional parameter offsets in the bulk INSERT below.
@@ -212,9 +212,7 @@ export class FeedObservationsController {
       return { errors: ["Not authorized"] };
     }
 
-    const limit = Number(request.query.limit || 100);
-    const take = limit < 100 ? limit : 100;
-    const skip = Number(request.query.page || 0) * limit;
+    const { take, skip } = getPagination(request);
 
     const [observations, count] = await FeedObservation.findAndCount({
       take,

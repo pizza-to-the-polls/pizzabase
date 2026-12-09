@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { BlockedIp } from "../entity/BlockedIp";
-import { checkAuthorization, findOr404 } from "./helper";
+import { getPagination, checkAuthorization, findOr404 } from "./helper";
 import { ipHash } from "../lib/ip-blocklist";
 import { updateWafIpSet } from "../lib/waf";
 
@@ -11,9 +11,7 @@ export class BlockedIpsController {
       return { errors: ["Not authorized"] };
     }
 
-    const limit = Number(request.query.limit || 100);
-    const take = limit < 100 ? limit : 100;
-    const skip = Number(request.query.page || 0) * limit;
+    const { take, skip } = getPagination(request);
 
     const [blocks, count] = await BlockedIp.findAndCount({
       take,

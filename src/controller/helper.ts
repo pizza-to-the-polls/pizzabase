@@ -15,6 +15,17 @@ export const findOr404 = (
   next();
 };
 
+export const getPagination = (
+  request: Request,
+): { take: number; skip: number } => {
+  const limit = Number(request.query.limit || 100);
+  const take = Number.isFinite(limit) && limit < 100 ? limit : 100;
+  const page = Number.isFinite(Number(request.query.page))
+    ? Number(request.query.page)
+    : 0;
+  return { take, skip: Math.max(0, page) * take };
+};
+
 export const checkAuthorization = async (
   request: Request,
 ): Promise<boolean> => {
