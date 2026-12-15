@@ -74,6 +74,25 @@ Routes.forEach(({ method, route, controller, action }) => {
   );
 });
 
+// Oversized request bodies (413 from body-parser) are client junk, not app
+// faults — a scanner burst on 2026-12-13 POSTed a 133kb WordPress-style batch
+// payload to /wp-json/batch/v1 and the rejection surfaced as an unhandled
+// ERROR in the logs and Bugsnag. Answer cleanly and stop here, BEFORE the
+// Bugsnag error handler, so this class of noise never reaches the error tab.
+app.use(
+  (
+    err: Error & { type?: string },
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    if (err.type === "entity.too.large") {
+      return res.status(413).json({ error: "request entity too large" });
+    }
+    next(err);
+  },
+);
+
 addBugSnagErrorHandler(app);
 
 export default app;

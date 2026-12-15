@@ -18,7 +18,7 @@ import dbHelper from "./tests/dbHelper";
 import app from "./app";
 
 const postJSON = (port: number, path: string, body: string) =>
-  new Promise<{ status: number }>((resolve, reject) => {
+  new Promise<{ status: number; body: string }>((resolve, reject) => {
     const req = http.request(
       {
         host: "127.0.0.1",
@@ -28,8 +28,11 @@ const postJSON = (port: number, path: string, body: string) =>
         headers: { "content-type": "application/json" },
       },
       (res) => {
-        res.resume(); // drain so the socket frees
-        resolve({ status: res.statusCode ?? 0 });
+        let raw = "";
+        res.on("data", (chunk) => (raw += chunk));
+        res.on("end", () =>
+          resolve({ status: res.statusCode ?? 0, body: raw }),
+        );
       },
     );
     req.on("error", reject);
@@ -83,6 +86,10 @@ describe("body limits (feedflag #76)", () => {
   it("still rejects the same body on routes with the default limit (413 at the middleware)", async () => {
     const r = await postJSON(port, "/order", fatBody);
     expect(r.status).toEqual(413);
+    // The 413 is handled cleanly — a JSON error body, not an unhandled
+    // express error surfacing as an ERROR log / Bugsnag event
+    // (2026-12-13 WordPress-scanner burst).
+    expect(r.body).toEqual('{"error":"request entity too large"}');
   });
 
   it("still accepts small bodies everywhere", async () => {
