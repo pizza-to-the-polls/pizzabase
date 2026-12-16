@@ -92,6 +92,14 @@ describe("body limits (feedflag #76)", () => {
     expect(r.body).toEqual('{"error":"request entity too large"}');
   });
 
+  it("answers malformed JSON with a clean 400 (entity.parse.failed handled, not Bugsnag'd)", async () => {
+    const r = await postJSON(port, "/order", "{not json");
+    expect(r.status).toEqual(400);
+    // A JSON error body, not an HTML stack-trace page / unhandled error.
+    expect(() => JSON.parse(r.body)).not.toThrow();
+    expect(JSON.parse(r.body).error).toBeTruthy();
+  });
+
   it("still accepts small bodies everywhere", async () => {
     const feed = await postJSON(port, "/feed-observations", "{}");
     expect(feed.status).toEqual(401);
