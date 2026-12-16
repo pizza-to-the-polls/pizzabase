@@ -74,6 +74,41 @@ Routes.forEach(({ method, route, controller, action }) => {
   );
 });
 
+// Request-parsing failures (4xx from body-parser/raw-body) are client
+// junk, not app faults. A scanner burst on 2026-12-13 POSTed a 133kb
+// WordPress-style batch payload to /wp-json/batch/v1 and the 413 rejection
+// surfaced as an unhandled ERROR in the logs and Bugsnag. Answer the whole
+// parser-error family cleanly — entity.too.large, entity.parse.failed
+// (malformed JSON), request.aborted, charset.unsupported, etc. — and stop
+// here, BEFORE the Bugsnag error handler, so this noise never reaches the
+// error tab.
+//
+// Discriminator: body-parser errors are http-errors carrying BOTH a 4xx
+// `status` and a machine `type`. Deliberately not a blanket status<500
+// check — the RDS Data API driver surfaces infra faults as 400-NAMED
+// errors (BadRequestException during Aurora resume, see
+// src/lib/retryDatabaseResume.ts) with NO `type`, and those must keep
+// reaching Bugsnag. Controllers throw plain Errors (no status) and answer
+// their own 4xxs via res.status() — those never take this path either.
+app.use(
+  (
+    err: Error & { status?: number; type?: string },
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    if (
+      err.status &&
+      err.status >= 400 &&
+      err.status < 500 &&
+      typeof err.type === "string"
+    ) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    next(err);
+  },
+);
+
 addBugSnagErrorHandler(app);
 
 export default app;
